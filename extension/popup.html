@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>JobRef AI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      width: 380px;
+      min-height: 500px;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      color: white;
+    }
+
+    .header {
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo::before {
+      content: "⚡";
+      font-size: 28px;
+    }
+
+    .subtitle {
+      font-size: 12px;
+      opacity: 0.9;
+      margin-top: 5px;
+    }
+
+    .content {
+      padding: 20px;
+    }
+
+    .status {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 15px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+
+    .status-item {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 14px;
+    }
+
+    .status-value {
+      font-weight: bold;
+    }
+
+    .action-section {
+      margin-bottom: 20px;
+    }
+
+    .section-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      opacity: 0.9;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .btn-primary {
+      background: white;
+      color: #667eea;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.2);
+      color: white;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .job-info {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 15px;
+      border-radius: 8px;
+      margin-bottom: 15px;
+      display: none;
+    }
+
+    .job-info.show {
+      display: block;
+    }
+
+    .job-field {
+      margin-bottom: 10px;
+      font-size: 13px;
+    }
+
+    .job-field label {
+      display: block;
+      opacity: 0.8;
+      margin-bottom: 4px;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .job-field-value {
+      font-weight: 600;
+    }
+
+    .message-box {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-height: 150px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .message-box.show {
+      display: block;
+    }
+
+    .footer {
+      padding: 15px 20px;
+      background: rgba(0, 0, 0, 0.2);
+      text-align: center;
+      font-size: 11px;
+      opacity: 0.8;
+    }
+
+    .loading {
+      display: none;
+      text-align: center;
+      padding: 20px;
+    }
+
+    .loading.show {
+      display: block;
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid white;
+      border-radius: 50%;
+      width: 40px;
+      height: 40px;
+      animation: spin 1s linear infinite;
+      margin: 0 auto 10px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .success-message {
+      background: rgba(76, 175, 80, 0.3);
+      border: 1px solid rgba(76, 175, 80, 0.5);
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .error-message {
+      background: rgba(244, 67, 54, 0.3);
+      border: 1px solid rgba(244, 67, 54, 0.5);
+      padding: 10px;
+      border-radius: 6px;
+      margin-bottom: 15px;
+      font-size: 13px;
+      display: none;
+    }
+
+    .error-message.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div class="logo">JobRef AI</div>
+    <div class="subtitle">LinkedIn Referral Assistant</div>
+  </div>
+
+  <div class="content">
+    <div class="status">
+      <div class="status-item">
+        <span>Backend Status:</span>
+        <span class="status-value" id="backend-status">Checking...</span>
+      </div>
+      <div class="status-item">
+        <span>Page Type:</span>
+        <span class="status-value" id="page-type">Unknown</span>
+      </div>
+    </div>
+
+    <div class="success-message" id="success-msg"></div>
+    <div class="error-message" id="error-msg"></div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <div>Processing...</div>
+    </div>
+
+    <div class="job-info" id="job-info">
+      <div class="job-field">
+        <label>Job Title</label>
+        <div class="job-field-value" id="job-title">-</div>
+      </div>
+      <div class="job-field">
+        <label>Company</label>
+        <div class="job-field-value" id="job-company">-</div>
+      </div>
+      <div class="job-field">
+        <label>Location</label>
+        <div class="job-field-value" id="job-location">-</div>
+      </div>
+    </div>
+
+    <div class="action-section" id="job-actions">
+      <div class="section-title">Quick Actions</div>
+      <button class="btn btn-primary" id="capture-job">
+        <span>💾</span>
+        <span>Save Job to System</span>
+      </button>
+      <button class="btn btn-secondary" id="find-referrers">
+        <span>👥</span>
+        <span>Find Referrers</span>
+      </button>
+      <button class="btn btn-secondary" id="generate-message">
+        <span>✨</span>
+        <span>Generate Message</span>
+      </button>
+    </div>
+
+    <div class="message-box" id="message-box"></div>
+
+    <div class="action-section">
+      <div class="section-title">Navigation</div>
+      <button class="btn btn-secondary" id="open-dashboard">
+        <span>📊</span>
+        <span>Open Dashboard</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="footer">
+    Made with ❤️ for job seekers
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
